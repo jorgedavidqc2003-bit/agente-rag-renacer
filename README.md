@@ -318,16 +318,37 @@ En las observaciones de la entrega anterior se pidió **seguir profundizando** e
 
 ## 13. Capturas
 
-| Captura | Archivo |
-|---|---|
-| Workflow completo con sus notas | [`capturas/01-workflow.png`](capturas/01-workflow.png) |
-| Ejecución exitosa en el chat | [`capturas/02-chat.png`](capturas/02-chat.png) |
-| Ejecución con derivación a asesor | [`capturas/03-ejecucion-derivacion.png`](capturas/03-ejecucion-derivacion.png) |
-| Ejecución exitosa en n8n | [`capturas/03b-ejecucion-exitosa.png`](capturas/03b-ejecucion-exitosa.png) |
-| Hoja «Derivaciones» | [`capturas/04-hoja-derivaciones.png`](capturas/04-hoja-derivaciones.png) |
-| Hoja «Errores» | [`capturas/05-hoja-errores.png`](capturas/05-hoja-errores.png) |
-| Correo recibido por el asesor | [`capturas/06-correo-asesor.png`](capturas/06-correo-asesor.png) |
-| Tablas en Supabase | [`capturas/07-supabase.png`](capturas/07-supabase.png) |
+### Workflow completo
+
+![Workflow completo](capturas/01-workflow.png)
+
+### Conversación en el chat
+
+![Conversación en el chat](capturas/02-chat.png)
+
+### Ejecución con derivación a asesor
+
+![Ejecución con derivación a asesor](capturas/03-ejecucion-derivacion.png)
+
+### Ejecución exitosa en n8n
+
+![Ejecución exitosa en n8n](capturas/03b-ejecucion-exitosa.png)
+
+### Hoja «Derivaciones»
+
+![Hoja «Derivaciones»](capturas/04-hoja-derivaciones.png)
+
+### Hoja «Errores»
+
+![Hoja «Errores»](capturas/05-hoja-errores.png)
+
+### Correo recibido por el asesor
+
+![Correo recibido por el asesor](capturas/06-correo-asesor.png)
+
+### Cola de derivaciones en Supabase
+
+![Cola de derivaciones en Supabase](capturas/07-supabase.png)
 
 ---
 
