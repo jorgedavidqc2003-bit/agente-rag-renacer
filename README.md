@@ -1,8 +1,10 @@
 # Agente Reni · Agente autónomo con RAG en n8n
 
-**Proyecto Final · Carrera AI Automation (Coderhouse)**
+**Proyecto Final · MVP de Agente**
+
 **Autor:** Jorge David Quispe Cordova
-**Caso:** Inmobiliaria Renacer · Condominios Ecológicos Renacer, Etapa 1
+
+**Caso:** Inmobiliaria Renacer · Condominios Ecológicos Renacer.
 
 Reni es una asistente virtual que atiende las consultas de clientes por **chat (WhatsApp simulado)** y por el **formulario de contacto de la web**. Responde con la información oficial del proyecto (RAG sobre Supabase), revisa la disponibilidad de lotes en Google Sheets y **decide** qué hacer con cada consulta: responder, ofrecer un asesor, derivar a un asesor o descartarla. Las derivaciones entran a una **cola** y un **worker** avisa al asesor por Gmail.
 
