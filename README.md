@@ -6,6 +6,10 @@
 
 **Caso:** Inmobiliaria Renacer · Condominios Ecológicos Renacer.
 
+**Carpeta de entrega en Google Drive:** [PROYECTO FINAL](https://drive.google.com/drive/folders/107LQ1J_Ad3FIDAMpvEBIlwvCf5R7oXCI?usp=sharing) · mismos archivos que este repositorio.
+
+**Explicación completa en PDF:** [Proyecto_Final_Jorge_Quispe_Cordova.pdf](Proyecto_Final_Jorge_Quispe_Cordova.pdf)
+
 Reni es una asistente virtual que atiende las consultas de clientes por **chat (WhatsApp simulado)** y por el **formulario de contacto de la web**. Responde con la información oficial del proyecto (RAG sobre Supabase), revisa la disponibilidad de lotes en Google Sheets y **decide** qué hacer con cada consulta: responder, ofrecer un asesor, derivar a un asesor o descartarla. Las derivaciones entran a una **cola** y un **worker** avisa al asesor por Gmail.
 
 ---
