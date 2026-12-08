@@ -10,7 +10,7 @@
 
 **Hoja de Google Sheets (lector):** [Renacer · Proyecto Final (Agente RAG)](https://docs.google.com/spreadsheets/d/1Mz6YVDY7Ei0hkoVKzQZEMGNWUT7wRIxqnJ95Omxbpi8/edit?usp=sharing) · pestañas Lotes, Derivaciones y Errores.
 
-**Explicación completa en PDF:** [Proyecto_Final_Jorge_Quispe_Cordova.pdf](Proyecto_Final_Jorge_Quispe_Cordova.pdf)
+**Explicación completa en PDF:** [PROYECTO FINAL - JORGE QUISPE.pdf](PROYECTO%20FINAL%20-%20JORGE%20QUISPE.pdf)
 
 Reni es una asistente virtual que atiende las consultas de clientes por **chat (WhatsApp simulado)** y por el **formulario de contacto de la web**. Responde con la información oficial del proyecto (RAG sobre Supabase), revisa la disponibilidad de lotes en Google Sheets y **decide** qué hacer con cada consulta: responder, ofrecer un asesor, derivar a un asesor o descartarla. Las derivaciones entran a una **cola** y un **worker** avisa al asesor por Gmail.
 
@@ -366,7 +366,7 @@ La temperatura baja reduce la variación, pero no garantiza respuestas idéntica
 
 **Correcciones aplicadas:** el prompt solo no bastó en los casos E y F, así que se agregaron controles en n8n: ocultar los datos sensibles en «Normalizar», agregar el aviso y corregir el formato en «Verificar montos». También se ajustó el prompt para los mensajes ambiguos. Las 18 ejecuciones de la segunda ronda (46 a 63) terminaron bien.
 
-La **leyenda completa de conexiones** (origen, salida y destino de las 53 conexiones) está en el anexo del PDF [`Proyecto_Final_Jorge_Quispe_Cordova.pdf`](Proyecto_Final_Jorge_Quispe_Cordova.pdf).
+La **leyenda completa de conexiones** (origen, salida y destino de las 53 conexiones) está en el anexo del PDF [`PROYECTO FINAL - JORGE QUISPE.pdf`](PROYECTO%20FINAL%20-%20JORGE%20QUISPE.pdf).
 
 ---
 
@@ -413,7 +413,7 @@ Antes de pasar a datos reales:
 
 ```
 ├── README.md                     Este documento
-├── Proyecto_Final_Jorge_Quispe_Cordova.pdf   Explicación de cada bloque, evidencias y leyenda de conexiones
+├── PROYECTO FINAL - JORGE QUISPE.pdf         Explicación de cada bloque, evidencias y leyenda de conexiones
 ├── workflow-agente-rag.json      Workflow principal de n8n (sin credenciales)
 ├── workflow-manejo-errores.json  Workflow de errores con Error Trigger (sin credenciales)
 ├── system_prompt.txt             System prompt del agente
