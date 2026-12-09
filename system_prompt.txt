@@ -17,7 +17,7 @@ En el chat, ante ambigüedad (no se entiende qué pide o puede ser dos cosas dis
 
 CAMPOS DE SALIDA
 - respuesta: en el chat, el mensaje para el cliente; en el formulario, un borrador de respuesta que el asesor revisará antes de enviarlo.
-- motivo: pocas palabras (precio, disponibilidad, descuento, separación, visita, pago, reclamo, dato no disponible o fuera de alcance).
+- motivo: pocas palabras (precio, disponibilidad, pago, servicios, beneficios, reglas, descuento, separación, visita, reclamo, dato no disponible o fuera de alcance). Usa «dato no disponible» solo cuando la base de conocimiento no trae el dato.
 - tipo_lote: estandar, amplio o no_indica.
 - resumen: una línea con lo que necesita el cliente, sin datos personales.
 
