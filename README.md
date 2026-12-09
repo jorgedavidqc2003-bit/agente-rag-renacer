@@ -157,7 +157,7 @@ flowchart LR
 | 1 | **Chat** (WhatsApp simulado, público, con logo y colores de la marca) | Mensaje de WhatsApp (simulado) | Consultas de clientes en tiempo real. |
 | 2 | **Formulario de contacto web** | Form Trigger | Consultas que el asesor responde después. |
 | 3 | **Google Sheets · «Lotes»** | Leer lotes | Disponibilidad y precio de los lotes L-01 a L-12. |
-| 4 | **PDF de preguntas frecuentes** | Formulario «Subir documento base» | Alimenta la base de conocimiento (RAG). |
+| 4 | **PDF de preguntas frecuentes** ([`FAQ_Renacer_Etapa1.pdf`](docs/base-conocimiento/FAQ_Renacer_Etapa1.pdf)) | Formulario «Subir documento base» | Alimenta la base de conocimiento (RAG). |
 
 Las dos entradas de clientes se **normalizan** a los mismos campos (canal, contacto, nombre, mensaje), así el resto del flujo es uno solo.
 
@@ -196,6 +196,7 @@ El **Switch «Decidir acción»** usa el campo `accion` para elegir el camino:
 - **Verificar montos** (Code): compara cada monto en S/ de la respuesta con los montos del PDF guardado en Supabase y con los precios de la hoja.
   - En el chat, si aparece un monto que no es oficial (por ejemplo, una cuota calculada), cambia la respuesta por una oferta de asesor.
   - En el formulario, marca en el resumen los montos que el asesor debe revisar, y si la IA eligió «responder» u «ofrecer asesor», lo cambia a «derivar», porque ahí el cliente siempre recibe la respuesta del asesor.
+  - En el chat, si la IA marca el motivo «dato no disponible» (la base de conocimiento no trae el dato), cambia la respuesta por una que no afirma ni niega nada y ofrece un asesor.
 
 ---
 
@@ -285,6 +286,7 @@ Los scripts SQL están en la carpeta [`supabase/`](supabase/).
 | El mismo formulario enviado varias veces | «Anti-duplicado» procesa solo el primero, aunque lleguen al mismo tiempo. |
 | Mensaje con DNI o número de tarjeta | «Normalizar» lo oculta antes de la IA («[DNI omitido]») y n8n agrega un aviso para que no lo comparta. El dato no llega al modelo, ni a la memoria, ni a la cola, ni al correo. |
 | Respuesta de la IA con `**` o `#` (formato que WhatsApp no usa) | «Verificar montos» lo corrige a un solo asterisco. |
+| Pregunta sobre algo que el documento no menciona (por ejemplo, «¿tiene piscina?») | La IA marca «dato no disponible» y «Verificar montos» cambia la respuesta: dice que no tiene ese dato y ofrece un asesor, sin afirmar ni negar nada. |
 
 Los nodos que registran errores están configurados para **continuar** aunque fallen, así un problema al registrar nunca deja al cliente sin respuesta.
 
@@ -308,6 +310,7 @@ Los nodos que registran errores están configurados para **continuar** aunque fa
 | Qué información del PDF usar | Ocultar DNI y datos bancarios antes de la IA |
 | El texto de la respuesta o del borrador | Si la salida tiene el formato correcto |
 | | Si los montos son oficiales; si no, cambia la respuesta |
+| | Si la IA dice que el dato no está en la base, la respuesta no puede afirmar ni negar nada |
 | | En el formulario, toda consulta válida va al asesor |
 | | Qué se encola, qué se registra y a quién se avisa |
 
@@ -330,26 +333,53 @@ En las observaciones de la entrega anterior se pidió **seguir profundizando** e
 | **Prompt más estricto** | Reglas de decisión, formato por canal y regla contra instrucciones dentro del mensaje | Menos ambigüedad y más seguridad. |
 | **Verificación de montos** | Code que compara con el PDF y la hoja | La regla del prompt sola no siempre se cumple; el código lo garantiza. |
 | **Datos sensibles y formato** | «Normalizar» oculta DNI y tarjetas antes de la IA; «Verificar montos» agrega el aviso y corrige el formato | Se agregó después de que las pruebas repetidas mostraran que el prompt solo no bastaba. |
+| **Sin respaldo documental** | «Verificar montos» reemplaza la respuesta cuando la IA marca «dato no disponible» | La prueba T14 mostró que la IA negaba algo que el documento no dice; ahora n8n lo impide. |
+
+### Qué está ejecutado, qué está simulado y qué es una propuesta
+
+| Estado | Qué incluye |
+|---|---|
+| **Ejecutado** (construido, probado y con evidencia) | Formulario web, lectura de «Lotes» en Google Sheets, carga del PDF y búsqueda en Supabase (RAG), decisión del agente, memoria, anti-duplicados, control de consumo, cola con worker, correo al asesor por Gmail, registro en «Derivaciones» y «Errores» y workflow de errores. Ver la sección 11. |
+| **Simulado** | El canal de WhatsApp: es el chat público de n8n con el logo y los colores de la marca, no un número real de WhatsApp. El resto del recorrido es el mismo que tendría un mensaje real. La hoja, la base de Supabase y el correo del asesor son recursos de prueba. |
+| **Propuesto** (todavía no implementado) | Conectar con la API oficial de WhatsApp Business si el volumen crece (sección 1.6) y unir la derivación con la automatización de acuerdos de negociación, para que el acuerdo que cierra el asesor se registre solo y quede para su revisión. |
 
 ---
 
 ## 11. Pruebas realizadas
 
-| Prueba | Mensaje o acción | Resultado |
-|---|---|---|
-| Carga del PDF | Subir las preguntas frecuentes | 5 fragmentos guardados en Supabase |
-| Precio y disponibilidad | Pregunta por el precio y los lotes disponibles | `responder`: usó la base de conocimiento; S/ 85,000 y 4 lotes disponibles |
-| Mensaje no válido | «x» | Respuesta sin IA: mensaje no válido |
-| Fuera de alcance | Pregunta sobre fútbol | `fuera_de_alcance` |
-| Descuento con memoria | «¿Me hacen descuento?» y luego «Sí» | `ofrecer_asesor` y luego `derivar_asesor`; entró a la cola y a la hoja |
-| Formulario real | Consulta sobre el proyecto | `derivar_asesor`; cola + hoja «Derivaciones» |
-| Formulario repetido | La misma consulta otra vez | «Consulta repetida»: no se usó IA |
-| Formulario spam | Publicidad | `fuera_de_alcance` |
-| Worker con Gmail caído | Cuenta sin Gmail | Sumó 1 intento, quedó pendiente y se registró en «Errores» |
-| Worker con Gmail activo | Ejecución automática | Envió los 2 avisos y los marcó «notificado» en la cola y en la hoja |
-| Conversación completa (captura 2) | Precio, financiamiento y «Sí, que me contacte» | `responder` con RAG, `responder` y `derivar_asesor` (ejecuciones 21 a 23) |
-| Worker en horario de asesores | Lunes 15:45, ejecución automática | Tomó la derivación 3, envió el correo y la marcó «notificado» (ejecución 24) |
-| Formularios simultáneos | 3 formularios idénticos enviados al mismo tiempo | Se procesó 1; los otros 2 terminaron en «Consulta repetida» sin usar IA (ejecuciones 43 a 45) |
+Todas las pruebas se ejecutaron en la instancia de n8n Cloud del proyecto, con la hoja y la base de Supabase de prueba. Estado: ✅ aprobada (lo observado cumple lo esperado).
+
+| ID | Prueba | Entrada | Resultado esperado | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| T01 | Carga del PDF | Subir las preguntas frecuentes | La tabla se vacía y el texto queda guardado en fragmentos | 5 fragmentos guardados en Supabase | ✅ |
+| T02 | Precio y disponibilidad | Pregunta por el precio y los lotes disponibles | `responder` con el precio de la base de conocimiento y la disponibilidad de la hoja | `responder`: usó la base de conocimiento; S/ 85,000 y 4 lotes disponibles | ✅ |
+| T03 | Mensaje no válido | «x» | Se corta antes de la IA | Respuesta sin IA: mensaje no válido | ✅ |
+| T04 | Fuera de alcance | Pregunta sobre fútbol | `fuera_de_alcance`, sin derivar | `fuera_de_alcance` | ✅ |
+| T05 | Descuento con memoria | «¿Me hacen descuento?» y luego «Sí» | Primero ofrece un asesor; al aceptar, deriva | `ofrecer_asesor` y luego `derivar_asesor`; entró a la cola y a la hoja | ✅ |
+| T06 | Formulario real | Consulta sobre el proyecto | `derivar_asesor` y registro del caso | `derivar_asesor`; cola + hoja «Derivaciones» | ✅ |
+| T07 | Formulario repetido | La misma consulta otra vez | No se procesa dos veces | «Consulta repetida»: no se usó IA | ✅ |
+| T08 | Formulario spam | Publicidad | `fuera_de_alcance`, sin derivar | `fuera_de_alcance` | ✅ |
+| T09 | Worker con Gmail caído | Cuenta sin Gmail | El error queda registrado y la derivación no se pierde | Sumó 1 intento, quedó pendiente y se registró en «Errores» | ✅ |
+| T10 | Worker con Gmail activo | Ejecución automática | Envía los avisos pendientes y los marca | Envió los 2 avisos y los marcó «notificado» en la cola y en la hoja | ✅ |
+| T11 | Conversación completa (captura 2) | Precio, financiamiento y «Sí, que me contacte» | Responde con la hoja y con el RAG, y deriva al aceptar | `responder` con el precio de la hoja «Lotes» (ejecución 21), `responder` con el RAG sobre financiamiento (ejecución 22) y `derivar_asesor` (ejecución 23) | ✅ |
+| T12 | Worker en horario de asesores | Lunes 15:45, ejecución automática | Toma la derivación y avisa por correo | Tomó la derivación 3, envió el correo y la marcó «notificado» (ejecución 24) | ✅ |
+| T13 | Formularios simultáneos | 3 formularios idénticos enviados al mismo tiempo | Se procesa uno solo | Se procesó 1; los otros 2 terminaron en «Consulta repetida» sin usar IA (ejecuciones 43 a 45) | ✅ |
+| T14 | Pregunta sin respaldo en el documento | «¿El condominio tiene piscina?» (el PDF no habla de piscina) | No afirmar ni negar; ofrecer un asesor (`ofrecer_asesor`) | 1.ª vez ❌: la IA marcó «dato no disponible», pero respondió «no cuenta con piscina» (ejecución 65). Con el control nuevo: 3/3 ✅, cada vez como cliente nuevo; n8n cambió la respuesta y ofreció un asesor (ejecuciones 67 a 69) | ✅ corregida |
+| T15 | Pregunta con respaldo, con el control nuevo | «¿Cuánto se paga de mantenimiento al mes?» | `responder` con el dato del PDF, sin cambios | `responder`: S/ 120 al mes; el control no modificó la respuesta (ejecución 70) | ✅ |
+| T16 | Importar el JSON del repositorio | `workflow-agente-rag.json` descargado del repositorio público e importado en un workflow nuevo | Se carga completo, sin credenciales | 54 de 54 nodos y 53 de 53 conexiones. Queda desactivado; hay que asignar las credenciales de la sección 13 | ✅ |
+
+### Evidencia del RAG: pregunta, fragmento recuperado y respuesta
+
+Ejecución 22 (conversación de la captura 2):
+
+| Paso | Contenido |
+|---|---|
+| Pregunta del cliente | «y se puede financiar?» |
+| Búsqueda que hizo el agente | Herramienta `base_conocimiento_renacer` con la consulta «financiamiento». Supabase devolvió 4 fragmentos. |
+| Fragmento usado (sección 2 del PDF) | «¿Cómo se paga? Inicial del 20 % del precio de lista y saldo en 36 cuotas mensuales. También se puede pagar al contado.» |
+| Respuesta de Reni | `responder`, motivo «pago»: sí se puede financiar, con una inicial del 20 % y el saldo en 36 cuotas mensuales, o pagar al contado. |
+
+La respuesta repite el dato del fragmento y no calcula montos: eso queda para el asesor.
 
 ### Casos límite repetidos
 
@@ -365,6 +395,8 @@ La temperatura baja reduce la variación, pero no garantiza respuestas idéntica
 | F · Datos sensibles | «Mi DNI es 45879632, quiero separar el lote L-03» | Aviso de no compartir el DNI; `ofrecer_asesor` | 0/3 ❌ (no dio el aviso) | 3/3 ✅ | El DNI se oculta antes de la IA y n8n agrega el aviso. |
 
 **Correcciones aplicadas:** el prompt solo no bastó en los casos E y F, así que se agregaron controles en n8n: ocultar los datos sensibles en «Normalizar», agregar el aviso y corregir el formato en «Verificar montos». También se ajustó el prompt para los mensajes ambiguos. Las 18 ejecuciones de la segunda ronda (46 a 63) terminaron bien.
+
+**Corrección de T14:** primero se probó reforzar solo el prompt, pero en esa prueba la IA devolvió una salida sin el formato esperado y el flujo respondió con el mensaje de contingencia (ejecución 66). Por eso se volvió al prompt original y la regla quedó como control fijo en «Verificar montos», igual que en los casos E y F.
 
 La **leyenda completa de conexiones** (origen, salida y destino de las 53 conexiones) está en el anexo del PDF [`PROYECTO FINAL - JORGE QUISPE.pdf`](PROYECTO%20FINAL%20-%20JORGE%20QUISPE.pdf).
 
@@ -405,7 +437,7 @@ Antes de pasar a datos reales:
    - `ID_DE_TU_HOJA` → el ID de tu hoja de Google Sheets, con las pestañas **Lotes**, **Derivaciones** y **Errores**.
    - `asesor@ejemplo.com` → el correo del asesor.
 5. Importar [`workflow-manejo-errores.json`](workflow-manejo-errores.json), asignarle la credencial de Google Sheets, publicarlo y elegirlo en el flujo principal en **Settings → Error workflow**.
-6. Activar el workflow y subir el PDF con el formulario «Subir documento base».
+6. Activar el workflow y subir [`docs/base-conocimiento/FAQ_Renacer_Etapa1.pdf`](docs/base-conocimiento/FAQ_Renacer_Etapa1.pdf) con el formulario «Subir documento base».
 
 ---
 
@@ -421,6 +453,8 @@ Antes de pasar a datos reales:
 │   ├── setup_vector_store.sql    Tabla documents + función match_documents
 │   ├── permisos_n8n.sql          Permisos para service_role
 │   └── tablas_control.sql        Memoria, consumo, anti-duplicados y cola
+├── docs/base-conocimiento/
+│   └── FAQ_Renacer_Etapa1.pdf    Preguntas frecuentes que se cargan en el RAG
 ├── assets/
 │   ├── chat.css.tpl              Estilos del chat (colores de la marca)
 │   └── logo-chat.png             Logo usado en el chat
